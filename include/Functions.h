@@ -25,7 +25,7 @@ inline QPixmap getCachedPixmap(const QString& fileName)
 
     pixmap.load(fileName);
     QPixmapCache::insert(fileName, pixmap);
-    std::cerr << fileName.toStdString() << " loaded" << std::endl;
+    DEBUG_LOG("getCachedPixmap: (" + fileName.toStdString() +") loaded");
     return pixmap;
 }
 
