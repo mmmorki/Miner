@@ -9,8 +9,6 @@
 #include "Client.h"
 #include "Timer.h"
 
-#include <iostream>
-
 #include <QWidget>
 #include <QStackedWidget>
 #include <QPushButton>
@@ -24,6 +22,7 @@
 void MainWindow::gameOverVictorySlot()
 {
     m_infoBar->setCurrentIndex(MainWindowEnums::Victory);
+    m_resultTimerLabel->setText(m_timer->text());
 }
 
 void MainWindow::gameOverDefeatSlot()
@@ -154,9 +153,10 @@ MainWindow::MainWindow(QWidget* parent)
     , m_timer{ new Timer{ m_infoBarStatisticsPage } }
 
     , m_infoBarVictoryPage{ new QWidget{ m_infoBar } }
-    , m_infoBarVictoryLayout{ new QGridLayout{ m_infoBarVictoryPage } }
+    , m_infoBarVictoryLayout{ new QVBoxLayout{ m_infoBarVictoryPage } }
     , m_infoBarVictoryToMenuBtn{ new QPushButton{ "Меню", m_infoBarVictoryPage } }
     , m_infoBarVictoryRestartBtn{ new QPushButton{ "Играть снова", m_infoBarVictoryPage } }
+    , m_resultTimerLabel{ new QLabel{ m_infoBarVictoryPage } }
 
     , m_infoBarDefeatPage{ new QWidget{ m_infoBar } }
     , m_infoBarDefeatLayout{ new QGridLayout{ m_infoBarDefeatPage } }
@@ -429,14 +429,14 @@ void MainWindow::setupInfoBar()
     m_infoBarStatisticsLayout->addWidget(m_timer);
 
     m_infoBar->insertWidget(MainWindowEnums::Victory, m_infoBarVictoryPage);
-    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0, 0, 1, 1,
-        Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_resultTimerLabel, 0, Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0, Qt::AlignCenter);
     connect(m_infoBarVictoryToMenuBtn, &QPushButton::clicked,
             this, &MainWindow::endGame);
-    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 1, 0, 1, 1,
-        Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 0, Qt::AlignCenter);
     connect(m_infoBarVictoryRestartBtn, &QPushButton::clicked,
             this, &MainWindow::restartGame);
+    m_infoBarVictoryLayout->addStretch(1);
 
     m_infoBar->insertWidget(MainWindowEnums::Defeat, m_infoBarDefeatPage);
     m_infoBarDefeatLayout->addWidget(m_infoBarDefeatToMenuBtn, 0, 0, 1, 1,

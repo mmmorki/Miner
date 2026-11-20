@@ -110,9 +110,10 @@ private:
     Timer* m_timer{ nullptr };
 
     QWidget* m_infoBarVictoryPage{ nullptr };
-    QGridLayout* m_infoBarVictoryLayout{ nullptr };
+    QVBoxLayout* m_infoBarVictoryLayout{ nullptr };
     QPushButton* m_infoBarVictoryToMenuBtn{ nullptr };
     QPushButton* m_infoBarVictoryRestartBtn{ nullptr };
+    QLabel* m_resultTimerLabel{ nullptr };
 
     QWidget* m_infoBarDefeatPage{ nullptr };
     QGridLayout* m_infoBarDefeatLayout{ nullptr };
