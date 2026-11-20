@@ -39,5 +39,5 @@ void CleanCell::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
     }
 
     if (isMarked())
-        painter->drawPixmap(5.0, 5.0, QPixmap{ ":/textures/flag_texture.png" });
+        painter->drawPixmap(5.0, 5.0, getCachedPixmap(":/textures/flag_texture.png"));
 }

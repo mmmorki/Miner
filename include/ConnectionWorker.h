@@ -1,8 +1,6 @@
 #ifndef CONNECTIONWORKER_H
 #define CONNECTIONWORKER_H
 
-#include <vector>
-
 #include <QTcpSocket>
 
 /* Схемы сообщений:

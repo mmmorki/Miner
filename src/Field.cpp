@@ -260,7 +260,7 @@ void Field::generate()
             connect(cell, &BasicCell::cellUnmarkedSignal,
                     this, &Field::cellUnmarkedSlot);
 
-            std::cerr << ++timer << std::endl;
+            DEBUG_LOG("Field: " + std::to_string(++timer) + " cells generated");
         }
 
         m_cellsData.push_back(currentCol);
@@ -361,7 +361,6 @@ void Field::defeat()
 {
     for (const int num : m_minesMap)
     {
-        static int timer{ 0 };
         const auto [col, row]{ fromMapNum(num) };
         m_cellsData[col][row]->checkSilently();
     }

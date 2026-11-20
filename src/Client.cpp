@@ -1,3 +1,5 @@
+#include "Functions.h"
+
 #include "Client.h"
 
 #include "ConnectionWorker.h"
@@ -20,21 +22,21 @@ void Client::toOnlineRightClickSlot(const std::int32_t col,
 
 void Client::onConnected()
 {
-    std::cerr << "Client: connected to host" << std::endl;
+    DEBUG_LOG("Client: connected to the host");
 
     m_connection->sendWaitField(m_playerNum);
 }
 
 void Client::onDisconnected()
 {
-    std::cerr << "Client: disconnected" << std::endl;
+    DEBUG_LOG("Client: disconnected from the host");
 }
 
 void Client::receivedLeftClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
 {
-    std::cerr << "Player " << playerNum << " click LEFT button on("
-        << col << ", " << row << ')' << std::endl;
+    DEBUG_LOG("Client: Player " + std::to_string(playerNum) + "click LMB to ("
+        + std::to_string(col) + ", " + std::to_string(row) + ')');
 
     emit fromOnlineLeftClickSignal(playerNum, col, row);
 }
@@ -42,29 +44,29 @@ void Client::receivedLeftClickSlot(const std::int8_t playerNum,
 void Client::receivedRightClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
 {
-    std::cerr << "Player " << playerNum << " click RIGHT button on cell ("
-        << col << ", " << row << ')' << std::endl;
+    DEBUG_LOG("Client: Player " + std::to_string(playerNum) + "click RMB to ("
+        + std::to_string(col) + ", " + std::to_string(row) + ')');
 
     emit fromOnlineRightClickSignal(playerNum, col, row);
 }
 
 void Client::receivedFieldSlot(const QByteArray& fieldData)
 {
-    std::cerr << "Income field" << std::endl;
+    DEBUG_LOG("Client: field was received");
 
     emit fromOnlineFieldSignal(fieldData);
 }
 
 void Client::receivedTimerSlot(const std::int64_t accumulatedTime)
 {
-    std::cerr << "Income timer" << std::endl;
+    DEBUG_LOG("Client: timer was received");
 
     emit fromOnlineTimerSignal(accumulatedTime);
 }
 
 void Client::receivedRestartGameSlot(const std::int8_t playerNum)
 {
-    std::cerr << "Player " << playerNum << " restart the game" << std::endl;
+    DEBUG_LOG("Client: Player " + std::to_string(playerNum) + " restart the game");
 
     emit fromOnlineRestartGameSignal(playerNum);
 }

@@ -1,3 +1,5 @@
+#include "Functions.h"
+
 #include "Host.h"
 
 #include "ConnectionWorker.h"
@@ -47,27 +49,39 @@ void Host::onDisconnected()
     m_connections.erase(connIter);
 
     connection->deleteLater();
+
+    DEBUG_LOG("Host: client disconnected");
 }
 
 void Host::receivedLeftClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
 {
+    DEBUG_LOG("Host: Player " + std::to_string(playerNum) + "click LMB to ("
+        + std::to_string(col) + ", " + std::to_string(row) +')');
+
     emit fromOnlineLeftClickSignal(playerNum, col, row);
 }
 
 void Host::receivedRightClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
 {
+    DEBUG_LOG("Host: Player " + std::to_string(playerNum) + "click RMB to ("
+        + std::to_string(col) + ", " + std::to_string(row) +')');
+
     emit fromOnlineRightClickSignal(playerNum, col, row);
 }
 
 void Host::receivedRestartGameSlot(const std::int8_t playerNum)
 {
+    DEBUG_LOG("Host: Player " + std::to_string(playerNum) + "restart the game");
+
     emit fromOnlineRestartGameSignal(playerNum);
 }
 
 void Host::receivedWaitFieldSlot(const std::int8_t playerNum)
 {
+    DEBUG_LOG("Host: Player " + std::to_string(playerNum) + " wait the field");
+
     emit fromOnlineWaitFieldSignal(playerNum);
 }
 

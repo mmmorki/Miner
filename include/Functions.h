@@ -10,6 +10,12 @@
 #include <QString>
 #include <QPixmapCache>
 
+#ifndef NDEBUG
+    #define DEBUG_LOG(x) (std::cerr << x << '\n')
+#else
+    #define DEBUG_LOG(x) ((void)0)
+#endif //NDEBUG
+
 inline QPixmap getCachedPixmap(const QString& fileName)
 {
     QPixmap pixmap{};
