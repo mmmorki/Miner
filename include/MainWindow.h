@@ -45,6 +45,9 @@ protected:
     void setupWaitConnectionPage();
     void setupGamePage();
     void setupInfoBar();
+    void setupInfoBarStatisticsPage();
+    void setupInfoBarVictoryPage();
+    void setupInfoBarDefeatPage();
 
     void startClient();
     void startHost();
@@ -57,6 +60,8 @@ protected:
 
     void disconnectClientFromField();
     void disconnectHostFromField();
+
+    void createField(Field* field);
 
     void startGame();
     void endGame();
@@ -106,17 +111,19 @@ private:
     QStackedWidget* m_infoBar{ nullptr };
 
     QWidget* m_infoBarStatisticsPage{ nullptr };
-    QGridLayout* m_infoBarStatisticsLayout{ nullptr };
+    QVBoxLayout* m_infoBarStatisticsLayout{ nullptr };
     Timer* m_timer{ nullptr };
+    QLabel* m_infoBarStatisticsDifficultLabel{ nullptr };
 
     QWidget* m_infoBarVictoryPage{ nullptr };
     QVBoxLayout* m_infoBarVictoryLayout{ nullptr };
     QPushButton* m_infoBarVictoryToMenuBtn{ nullptr };
     QPushButton* m_infoBarVictoryRestartBtn{ nullptr };
     QLabel* m_resultTimerLabel{ nullptr };
+    QLabel* m_infoBarVictoryDifficultLabel{ nullptr };
 
     QWidget* m_infoBarDefeatPage{ nullptr };
-    QGridLayout* m_infoBarDefeatLayout{ nullptr };
+    QVBoxLayout* m_infoBarDefeatLayout{ nullptr };
     QPushButton* m_infoBarDefeatToMenuBtn{ nullptr };
     QPushButton* m_infoBarDefeatRestartBtn{ nullptr };
 };

@@ -41,14 +41,12 @@ public:
     explicit Field(const QByteArray& data, QObject* parent = nullptr);
     ~Field() override = default;
 
-    [[nodiscard]] QByteArray toByteArray() const;
+    [[nodiscard]] double getDifficult() const;
 
-    void clearData();
+    [[nodiscard]] QByteArray toByteArray() const;
 
     void block();
     void unblock();
-
-    [[nodiscard]] bool allMinesMarked() const;
 
     void defeat();
     void victory();
@@ -60,6 +58,8 @@ protected:
     void incrementCellsNumsAround(int col, int row);
     void checkCellsAround(int col, int row);
     void openCellsArea(const BasicCell* startCell);
+
+    [[nodiscard]] bool allMinesMarked() const;
 
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
@@ -73,6 +73,7 @@ private:
     std::int32_t m_fieldHeightCells{};
     std::int32_t m_minesCount{};
     std::int32_t m_cleanCellsLeft{};
+    double m_difficult{};
     bool m_blocked{ false };
     std::vector<std::vector<BasicCell*>> m_cellsData{};
     std::vector<std::int32_t> m_minesMap{};

@@ -145,9 +145,13 @@ Field::Field(const int32_t widthCells, const int32_t heightCells,
     , m_fieldHeightCells{ heightCells }
     , m_minesCount{ minesCount }
     , m_cleanCellsLeft{ widthCells * heightCells - minesCount }
+    , m_difficult{ static_cast<double>(m_minesCount)
+        / (m_fieldHeightCells * m_fieldWidthCells) }
 {
     generateMinesMap();
     generate();
+
+    DEBUG_LOG("Field: difficult - " + QString::number(m_difficult, 'f', 3).toStdString());
 }
 
 Field::Field(const QByteArray& data, QObject* parent)
@@ -207,19 +211,13 @@ Field::Field(const QByteArray& data, QObject* parent)
 
             ++timer;
         }
+
+    DEBUG_LOG("Field: difficult - " + QString::number(m_difficult, 'f', 3).toStdString() + '\n');
 }
 
-void Field::clearData()
+double Field::getDifficult() const
 {
-    for (const std::vector<BasicCell*>& col : m_cellsData)
-        for (BasicCell* cell : col)
-            cell->deleteLater();
-
-    m_cellsData.clear();
-
-    m_minesMap.clear();
-    m_checkedMap.clear();
-    m_markedMap.clear();
+    return m_difficult;
 }
 
 void Field::block() { m_blocked = true; }

@@ -32,20 +32,7 @@ void MainWindow::gameOverDefeatSlot()
 
 void MainWindow::fromOnlineShareFieldSlot(const QByteArray& data)
 {
-    if (m_gameField)
-    {
-        m_gameField->deleteLater();
-        m_gameField = nullptr;
-    }
-
-    m_gameField = new Field{ data, this };
-    m_gameView->setScene(m_gameField);
-    connectClientToField();
-
-    connect(m_gameField, &Field::gameOverVictorySignal,
-        this, &MainWindow::gameOverVictorySlot);
-    connect(m_gameField, &Field::gameOverDefeatSignal,
-            this, &MainWindow::gameOverDefeatSlot);
+    createField(new Field{ data });
 
     m_centralStack->setCurrentIndex(MainWindowEnums::Game);
     m_infoBar->setCurrentIndex(MainWindowEnums::Statistics);
@@ -64,23 +51,9 @@ void MainWindow::fromOnlineRestartGameSlot(const std::int8_t playerNum)
         const int fieldHeight{ toInt(m_fieldHeightSettingLineEdit->text()) };
         const int minesCount{ toInt(m_minesCountSettingLineEdit->text()) };
 
-        if (m_gameField)
-        {
-            m_gameField->deleteLater();
-            m_gameField = nullptr;
-        }
-
-        m_gameField = new Field{ fieldWidth, fieldHeight, minesCount, this };
-        m_gameView->setScene(m_gameField);
-
-        connect(m_gameField, &Field::gameOverVictorySignal,
-            this, &MainWindow::gameOverVictorySlot);
-        connect(m_gameField, &Field::gameOverDefeatSignal,
-                this, &MainWindow::gameOverDefeatSlot);
+        createField(new Field{ fieldWidth, fieldHeight, minesCount });
 
         m_infoBar->setCurrentIndex(MainWindowEnums::Statistics);
-
-        connectHostToField();
     }
 
     else if (m_mode == MainWindowEnums::Client)
@@ -149,17 +122,19 @@ MainWindow::MainWindow(QWidget* parent)
     , m_infoBar{ new QStackedWidget{ m_gamePage } }
 
     , m_infoBarStatisticsPage{ new QWidget{ m_infoBar } }
-    , m_infoBarStatisticsLayout{ new QGridLayout{ m_infoBarStatisticsPage } }
+    , m_infoBarStatisticsLayout{ new QVBoxLayout{ m_infoBarStatisticsPage } }
     , m_timer{ new Timer{ m_infoBarStatisticsPage } }
+    , m_infoBarStatisticsDifficultLabel{ new QLabel{ m_infoBarStatisticsPage } }
 
     , m_infoBarVictoryPage{ new QWidget{ m_infoBar } }
     , m_infoBarVictoryLayout{ new QVBoxLayout{ m_infoBarVictoryPage } }
     , m_infoBarVictoryToMenuBtn{ new QPushButton{ "Меню", m_infoBarVictoryPage } }
     , m_infoBarVictoryRestartBtn{ new QPushButton{ "Играть снова", m_infoBarVictoryPage } }
     , m_resultTimerLabel{ new QLabel{ m_infoBarVictoryPage } }
+    , m_infoBarVictoryDifficultLabel{ new QLabel{ m_infoBarVictoryPage } }
 
     , m_infoBarDefeatPage{ new QWidget{ m_infoBar } }
-    , m_infoBarDefeatLayout{ new QGridLayout{ m_infoBarDefeatPage } }
+    , m_infoBarDefeatLayout{ new QVBoxLayout{ m_infoBarDefeatPage } }
     , m_infoBarDefeatToMenuBtn{ new QPushButton{ "Меню", m_infoBarDefeatPage } }
     , m_infoBarDefeatRestartBtn{ new QPushButton{ "Играть снова", m_infoBarDefeatPage } }
 {
@@ -176,34 +151,21 @@ void MainWindow::startGame()
 {
     if (m_mode == MainWindowEnums::Single || m_mode == MainWindowEnums::Host)
     {
+        if (m_mode == MainWindowEnums::Host)
+        {
+            startHost();
+            m_host->listen(QHostAddress::Any, Constants::NETWORK_PORT);
+        }
+
         const int fieldWidth{ toInt(m_fieldWidthSettingLineEdit->text()) };
         const int fieldHeight{ toInt(m_fieldHeightSettingLineEdit->text()) };
         const int minesCount{ toInt(m_minesCountSettingLineEdit->text()) };
 
-        if (m_gameField)
-        {
-            m_gameField->deleteLater();
-            m_gameField = nullptr;
-        }
-
-        m_gameField = new Field{ fieldWidth, fieldHeight, minesCount, this };
-        m_gameView->setScene(m_gameField);
-
-        connect(m_gameField, &Field::gameOverVictorySignal,
-            this, &MainWindow::gameOverVictorySlot);
-        connect(m_gameField, &Field::gameOverDefeatSignal,
-                this, &MainWindow::gameOverDefeatSlot);
+        createField(new Field{ fieldWidth, fieldHeight, minesCount });
 
         m_centralStack->setCurrentIndex(MainWindowEnums::Game);
         m_infoBar->setCurrentIndex(MainWindowEnums::Statistics);
         m_timer->start();
-
-        if (m_mode == MainWindowEnums::Host)
-        {
-            startHost();
-            connectHostToField();
-            m_host->listen(QHostAddress::Any, Constants::NETWORK_PORT);
-        }
     }
 
     else if (m_mode == MainWindowEnums::Client)
@@ -271,38 +233,17 @@ void MainWindow::restartGame()
         const int fieldHeight{ toInt(m_fieldHeightSettingLineEdit->text()) };
         const int minesCount{ toInt(m_minesCountSettingLineEdit->text()) };
 
-        if (m_gameField)
-        {
-            m_gameField->deleteLater();
-            m_gameField = nullptr;
-        }
-
-        m_gameField = new Field{ fieldWidth, fieldHeight, minesCount, this };
-        m_gameView->setScene(m_gameField);
-
-        connect(m_gameField, &Field::gameOverVictorySignal,
-            this, &MainWindow::gameOverVictorySlot);
-        connect(m_gameField, &Field::gameOverDefeatSignal,
-                this, &MainWindow::gameOverDefeatSlot);
+        createField(new Field{ fieldWidth, fieldHeight, minesCount });
 
         m_infoBar->setCurrentIndex(MainWindowEnums::Statistics);
         m_timer->start();
 
         if (m_mode == MainWindowEnums::Host)
-        {
-            connectHostToField();
             m_host->restartGame();
-        }
     }
 
     else if (m_mode == MainWindowEnums::Client)
     {
-        if (m_gameField)
-        {
-            m_gameField->deleteLater();
-            m_gameField = nullptr;
-        }
-
         m_centralStack->setCurrentIndex(MainWindowEnums::WaitConnection);
         m_client->restartGame();
         m_client->waitField();
@@ -419,32 +360,52 @@ void MainWindow::setupGamePage()
 
     m_gameView->setMinimumSize(800, 600);
     m_gameView->setScene(m_gameField);
-
-    m_infoBar->setMinimumSize(200, 600);
 }
 
 void MainWindow::setupInfoBar()
 {
-    m_infoBar->insertWidget(MainWindowEnums::Statistics, m_infoBarStatisticsPage);
-    m_infoBarStatisticsLayout->addWidget(m_timer);
+    m_infoBar->setMinimumSize(200, 600);
 
+    setupInfoBarStatisticsPage();
+    setupInfoBarVictoryPage();
+    setupInfoBarDefeatPage();
+}
+
+void MainWindow::setupInfoBarStatisticsPage()
+{
+    m_infoBar->insertWidget(MainWindowEnums::Statistics, m_infoBarStatisticsPage);
+
+    m_infoBarStatisticsLayout->addWidget(m_infoBarStatisticsDifficultLabel,
+        0, Qt::AlignCenter);
+    m_infoBarStatisticsLayout->addWidget(m_timer, 0, Qt::AlignCenter);
+    m_infoBarStatisticsLayout->addStretch(1);
+}
+
+void MainWindow::setupInfoBarVictoryPage()
+{
     m_infoBar->insertWidget(MainWindowEnums::Victory, m_infoBarVictoryPage);
+
     m_infoBarVictoryLayout->addWidget(m_resultTimerLabel, 0, Qt::AlignCenter);
     m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0, Qt::AlignCenter);
-    connect(m_infoBarVictoryToMenuBtn, &QPushButton::clicked,
-            this, &MainWindow::endGame);
     m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 0, Qt::AlignCenter);
-    connect(m_infoBarVictoryRestartBtn, &QPushButton::clicked,
-            this, &MainWindow::restartGame);
     m_infoBarVictoryLayout->addStretch(1);
 
+    connect(m_infoBarVictoryToMenuBtn, &QPushButton::clicked,
+            this, &MainWindow::endGame);
+    connect(m_infoBarVictoryRestartBtn, &QPushButton::clicked,
+            this, &MainWindow::restartGame);
+}
+
+void MainWindow::setupInfoBarDefeatPage()
+{
     m_infoBar->insertWidget(MainWindowEnums::Defeat, m_infoBarDefeatPage);
-    m_infoBarDefeatLayout->addWidget(m_infoBarDefeatToMenuBtn, 0, 0, 1, 1,
-        Qt::AlignCenter);
+
+    m_infoBarDefeatLayout->addWidget(m_infoBarDefeatToMenuBtn, 0, Qt::AlignCenter);
+    m_infoBarDefeatLayout->addWidget(m_infoBarDefeatRestartBtn, 0, Qt::AlignCenter);
+    m_infoBarDefeatLayout->addStretch(1);
+
     connect(m_infoBarDefeatToMenuBtn, &QPushButton::clicked,
             this, &MainWindow::endGame);
-    m_infoBarDefeatLayout->addWidget(m_infoBarDefeatRestartBtn, 1, 0, 1, 1,
-        Qt::AlignCenter);
     connect(m_infoBarDefeatRestartBtn, &QPushButton::clicked,
             this, &MainWindow::restartGame);
 }
@@ -535,4 +496,36 @@ void MainWindow::disconnectHostFromField()
             m_gameField, &Field::fromOnlineLeftClickSlot);
     disconnect(m_host, &Host::fromOnlineRightClickSignal,
             m_gameField, &Field::fromOnlineRightClickSlot);
+}
+
+void MainWindow::createField(Field* field)
+{
+    if (m_gameField)
+    {
+        m_gameField->deleteLater();
+        m_gameField = nullptr;
+    }
+
+    m_gameField = field;
+    m_gameView->setScene(m_gameField);
+
+    switch (m_mode)
+    {
+        case MainWindowEnums::Host:
+            connectHostToField();
+            break;
+
+        case MainWindowEnums::Client:
+            connectClientToField();
+
+        default:;
+    }
+
+    connect(m_gameField, &Field::gameOverVictorySignal,
+        this, &MainWindow::gameOverVictorySlot);
+    connect(m_gameField, &Field::gameOverDefeatSignal,
+            this, &MainWindow::gameOverDefeatSlot);
+
+    m_infoBarStatisticsDifficultLabel->setText("Сложность: " +
+            QString::number(m_gameField->getDifficult(), 'f', 3));
 }
