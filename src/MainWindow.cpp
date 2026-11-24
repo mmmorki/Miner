@@ -385,6 +385,7 @@ void MainWindow::setupInfoBarVictoryPage()
 {
     m_infoBar->insertWidget(MainWindowEnums::Victory, m_infoBarVictoryPage);
 
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryDifficultLabel, 0, Qt::AlignCenter);
     m_infoBarVictoryLayout->addWidget(m_resultTimerLabel, 0, Qt::AlignCenter);
     m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0, Qt::AlignCenter);
     m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 0, Qt::AlignCenter);
@@ -527,5 +528,7 @@ void MainWindow::createField(Field* field)
             this, &MainWindow::gameOverDefeatSlot);
 
     m_infoBarStatisticsDifficultLabel->setText("Сложность: " +
+            QString::number(m_gameField->getDifficult(), 'f', 3));
+    m_infoBarVictoryDifficultLabel->setText("Сложность: " +
             QString::number(m_gameField->getDifficult(), 'f', 3));
 }
