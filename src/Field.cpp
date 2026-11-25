@@ -15,7 +15,6 @@
 #include "qiodevice.h"
 #include <QMessageBox>
 #include <QGraphicsSceneMouseEvent>
-#include <QTimer>
 
 using std::int8_t;
 using std::int32_t;
@@ -188,6 +187,8 @@ Field::Field(const QByteArray& data, QObject* parent)
 
     m_minesCount = static_cast<int32_t>(m_minesMap.size());
     m_cleanCellsLeft = m_fieldWidthCells * m_fieldHeightCells - m_minesCount;
+    m_difficult = static_cast<double>(m_minesCount)
+        / (m_fieldWidthCells * m_fieldHeightCells);
 
     int32_t checkedMapLength{};
     dataStream >> checkedMapLength;
