@@ -16,6 +16,7 @@ public: signals:
         std::int32_t row);
     void fromOnlineRightClickSignal(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
+    void fromOnlineMousePosSignal(std::int8_t playerNum, qreal x, qreal y);
     void fromOnlineFieldSignal(const QByteArray& fieldData);
     void fromOnlineTimerSignal(std::int64_t accumulatedTime);
     void fromOnlineRestartGameSignal(std::int8_t playerNum);
@@ -25,6 +26,7 @@ public slots:
      * сокет */
     void toOnlineLeftClickSlot(std::int32_t col, std::int32_t row);
     void toOnlineRightClickSlot(std::int32_t col, std::int32_t row);
+    void toOnlineMousePosSlot(qreal x, qreal y);
 
 private slots:
     void onConnected();
@@ -36,6 +38,7 @@ private slots:
         std::int32_t row);
     void receivedRightClickSlot(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
+    void receivedMousePosSlot(std::int8_t playerNum, qreal x, qreal y);
     void receivedFieldSlot(const QByteArray& fieldData);
     void receivedTimerSlot(std::int64_t accumulatedTime);
     void receivedRestartGameSlot(std::int8_t playerNum);

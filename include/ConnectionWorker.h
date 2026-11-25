@@ -13,6 +13,7 @@
  * ShareTimer:  ****(length) *(type) ********(time)
  * WaitField:   ****(length) *(type) *(playerNum)
  * RestartGame: ****(length) *(type) *(playerNum)
+ * MousePos:    ****(length) *(type) *(playerNum) ********(x) ********(y)
  */
 
 class ConnectionWorker final : public QTcpSocket
@@ -28,6 +29,7 @@ public: signals:
     void receivedTimerSignal(std::int64_t accumulatedTime); //Только для клиента
     void receivedWaitFieldSignal(std::int8_t playerNum); //Только для хоста
     void receivedRestartGameSignal(std::int8_t playerNum);
+    void receivedMousePosSignal(std::int8_t playerNum, qreal x, qreal y);
 
 private slots:
     void onReadyRead();
@@ -44,6 +46,7 @@ public:
     void sendTimer(std::int64_t accumulatedTime);
     void sendWaitField(std::int8_t playerNum);
     void sendRestartGame(std::int8_t playerNum);
+    void sendMousePos(std::int8_t playerNum, qreal x, qreal y);
 
 protected:
     void checkDataReady();

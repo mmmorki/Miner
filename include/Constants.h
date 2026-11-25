@@ -20,6 +20,9 @@ namespace Constants
     static double CELL_WIDTH_PX{ 40.0 };
     static double CELL_HEIGHT_PX{ 40.0 };
 
+    static double ONLINE_CURSOR_WIDTH_PX{ 16.0 };
+    static double ONLINE_CURSOR_HEIGHT_PX{ 16.0 };
+
     static QColor CELL_OUTLINE_COLOR{ 120, 120, 120, 255 };
     static QColor UNCHECKED_CELL_COLOR{ 200, 200, 200, 255 };
     static QColor CHECKED_CELL_COLOR{ 160, 160, 160, 255 };
@@ -32,6 +35,7 @@ namespace Constants
     static std::int32_t WAIT_FIELD_MESSAGE_LENGTH{ 6 };
     static std::int32_t RESTART_GAME_MESSAGE_LENGTH{ 6 };
     static std::int32_t SHARE_TIMER_MESSAGE_LENGTH{ 13 };
+    static std::int32_t MOUSE_POS_MESSAGE_LENGTH{ 22 };
 
     static char OBJECT_IN_DEV_STRING[] { "Объект в разработке" };
 }

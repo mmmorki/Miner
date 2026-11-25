@@ -20,6 +20,12 @@ void Client::toOnlineRightClickSlot(const std::int32_t col,
         m_connection->sendRightClick(m_playerNum, col, row);
 }
 
+void Client::toOnlineMousePosSlot(const qreal x, const qreal y)
+{
+    if (m_connection->state() == QAbstractSocket::ConnectedState)
+        m_connection->sendMousePos(m_playerNum, x, y);
+}
+
 void Client::onConnected()
 {
     DEBUG_LOG("Client: connected to the host");
@@ -39,7 +45,7 @@ void Client::receivedLeftClickSlot(const std::int8_t playerNum,
         + std::to_string(col) + ", " + std::to_string(row) + ')');
 
     emit fromOnlineLeftClickSignal(playerNum, col, row);
-}
+}ж
 
 void Client::receivedRightClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
@@ -48,6 +54,15 @@ void Client::receivedRightClickSlot(const std::int8_t playerNum,
         + std::to_string(col) + ", " + std::to_string(row) + ')');
 
     emit fromOnlineRightClickSignal(playerNum, col, row);
+}
+
+void Client::receivedMousePosSlot(const std::int8_t playerNum,
+    const qreal x, const qreal y)
+{
+    DEBUG_LOG("Client: Player " + std::to_string(playerNum) + " move mouse to ("
+        + std::to_string(x) + ", " + std::to_string(y) + ')');
+
+    emit fromOnlineMousePosSignal(playerNum, x, y);
 }
 
 void Client::receivedFieldSlot(const QByteArray& fieldData)
@@ -84,6 +99,8 @@ Client::Client(QObject* parent)
             this, &Client::receivedLeftClickSlot);
     connect(m_connection, &ConnectionWorker::receivedRightClickSignal,
             this, &Client::receivedRightClickSlot);
+    connect(m_connection, &ConnectionWorker::receivedMousePosSignal,
+            this, &Client::receivedMousePosSlot);
     connect(m_connection, &ConnectionWorker::receivedFieldSignal,
             this, &Client::receivedFieldSlot);
     connect(m_connection, &ConnectionWorker::receivedTimerSignal,

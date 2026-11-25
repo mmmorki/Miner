@@ -20,6 +20,13 @@ void Host::toOnlineRightClickSlot(const std::int32_t col, const std::int32_t row
             connection->sendRightClick(m_playerNum, col, row);
 }
 
+void Host::toOnlineMousePosSlot(const qreal x, const qreal y)
+{
+    for (ConnectionWorker* connection : m_connections)
+        if (connection->state() == QAbstractSocket::ConnectedState)
+            connection->sendMousePos(m_playerNum, x, y);
+}
+
 void Host::incomingConnection(const qintptr descriptor)
 {
     auto* connection{ new ConnectionWorker{ this } };
@@ -32,6 +39,8 @@ void Host::incomingConnection(const qintptr descriptor)
             this, &Host::receivedLeftClickSlot);
     connect(connection, &ConnectionWorker::receivedRightClickSignal,
             this, &Host::receivedRightClickSlot);
+    connect(connection, &ConnectionWorker::receivedMousePosSignal,
+            this, &Host::receivedMousePosSlot);
     connect(connection, &ConnectionWorker::receivedRestartGameSignal,
             this, &Host::receivedRestartGameSlot);
     connect(connection, &ConnectionWorker::receivedWaitFieldSignal,
@@ -69,6 +78,15 @@ void Host::receivedRightClickSlot(const std::int8_t playerNum,
         + std::to_string(col) + ", " + std::to_string(row) +')');
 
     emit fromOnlineRightClickSignal(playerNum, col, row);
+}
+
+void Host::receivedMousePosSlot(const std::int8_t playerNum,
+    const qreal x, const qreal y)
+{
+    DEBUG_LOG("Host: Player " + std::to_string(playerNum) + " move mouse to ("
+        + std::to_string(x) + ", " + std::to_string(y) + ')');
+
+    emit fromOnlineMousePosSignal(playerNum, x, y);
 }
 
 void Host::receivedRestartGameSlot(const std::int8_t playerNum)

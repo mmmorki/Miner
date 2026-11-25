@@ -26,6 +26,7 @@ add_executable(miner
         src/Client.cpp
         src/ConnectionWorker.cpp
         src/Timer.cpp
+        src/OnlineCursor.cpp
         include/MainWindow.h
         include/Enums.h
         include/Field.h
@@ -38,6 +39,7 @@ add_executable(miner
         include/Client.h
         include/ConnectionWorker.h
         include/Timer.h
+        include/OnlineCursor.h
         resources/resources.qrc)
 
 target_include_directories(miner PRIVATE

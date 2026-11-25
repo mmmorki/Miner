@@ -5,6 +5,7 @@
 
 #include "MinedCell.h"
 #include "CleanCell.h"
+#include "OnlineCursor.h"
 
 #include <vector>
 #include <random>
@@ -14,6 +15,7 @@
 #include "qiodevice.h"
 #include <QMessageBox>
 #include <QGraphicsSceneMouseEvent>
+#include <QTimer>
 
 using std::int8_t;
 using std::int32_t;
@@ -86,6 +88,18 @@ void Field::fromOnlineRightClickSlot(const int8_t playerNum,
 
     else
         cell->mark();
+}
+
+void Field::fromOnlineMousePosSlot(const std::int8_t playerNum,
+    const qreal x, const qreal y)
+{
+    if (!m_onlineCursor)
+    {
+        m_onlineCursor = new OnlineCursor{ playerNum };
+        addItem(m_onlineCursor);
+    }
+
+    m_onlineCursor->setPos(x, y);
 }
 
 void Field::cellCheckedSlot()
@@ -443,4 +457,15 @@ void Field::openCellsArea(const BasicCell* startCell)
     }
 
     m_openingCells = false;
+}
+
+void Field::mouseMoveEvent(QGraphicsSceneMouseEvent* event)
+{
+    const qreal x{ event->scenePos().x() };
+    const qreal y{ event->scenePos().y() };
+
+    if (x >= 0.0 && x <= width() && y >= 0.0 && y <= height())
+        emit toOnlineMousePosSignal(x, y);
+
+    QGraphicsScene::mouseMoveEvent(event);
 }

@@ -113,6 +113,23 @@ void ConnectionWorker::sendRestartGame(const std::int8_t playerNum)
     write(message);
 }
 
+void ConnectionWorker::sendMousePos(const std::int8_t playerNum,
+    const qreal x, const qreal y)
+{
+    QByteArray message{};
+
+    QDataStream dataStream{ &message, QIODevice::WriteOnly };
+    dataStream.setByteOrder(QDataStream::BigEndian);
+    dataStream.setVersion(QDataStream::Qt_6_10);
+
+    dataStream << Constants::MOUSE_POS_MESSAGE_LENGTH;
+    dataStream << NetworkEnums::MousePos;
+    dataStream << playerNum;
+    dataStream << x << y;
+
+    write(message);
+}
+
 void ConnectionWorker::checkDataReady()
 {
     while (true)
@@ -153,8 +170,6 @@ void ConnectionWorker::processMessage(QByteArray& message)
     dataStream >> length;
     dataStream >> messageType;
 
-    std::cerr << length << ' ' << messageType << ' ';
-
     switch (messageType)
     {
         case NetworkEnums::LeftClick:
@@ -165,9 +180,6 @@ void ConnectionWorker::processMessage(QByteArray& message)
 
             dataStream >> playerNum;
             dataStream >> col >> row;
-
-            std::cerr << "Left click" << std::endl;
-            std::cerr << playerNum << ' ' << col << ' ' << row << std::endl;
 
             emit receivedLeftClickSignal(playerNum, col, row);
             break;
@@ -182,16 +194,12 @@ void ConnectionWorker::processMessage(QByteArray& message)
             dataStream >> playerNum;
             dataStream >> col >> row;
 
-            std::cerr << "Right click" << std::endl;
-            std::cerr << playerNum << ' ' << col << ' ' << row << std::endl;
-
             emit receivedRightClickSignal(playerNum, col, row);
             break;
         }
 
         case NetworkEnums::ShareField:
         {
-            std::cerr << "Share field" << std::endl;
             emit receivedFieldSignal(message.sliced(5));
             break;
         }
@@ -201,8 +209,6 @@ void ConnectionWorker::processMessage(QByteArray& message)
             std::int64_t accumulatedTime{};
 
             dataStream >> accumulatedTime;
-
-            std::cerr << "Share timer " << accumulatedTime << std::endl;
 
             emit receivedTimerSignal(accumulatedTime);
             break;
@@ -226,6 +232,20 @@ void ConnectionWorker::processMessage(QByteArray& message)
 
             emit receivedRestartGameSignal(playerNum);
             break;
+        }
+
+        case NetworkEnums::MousePos:
+        {
+            std::int8_t playerNum{};
+
+            dataStream >> playerNum;
+
+            qreal x{};
+            qreal y{};
+
+            dataStream >> x >> y;
+
+            emit receivedMousePosSignal(playerNum, x, y);
         }
 
         default:;

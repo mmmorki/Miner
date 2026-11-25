@@ -15,6 +15,7 @@ public: signals:
         std::int32_t row);
     void fromOnlineRightClickSignal(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
+    void fromOnlineMousePosSignal(std::int8_t playerNum, qreal x, qreal y);
     void fromOnlineRestartGameSignal(std::int8_t playerNum);
     void fromOnlineWaitFieldSignal(std::int8_t playerNum);
 
@@ -23,6 +24,7 @@ public slots:
      * сокет */
     void toOnlineLeftClickSlot(std::int32_t col, std::int32_t row);
     void toOnlineRightClickSlot(std::int32_t col, std::int32_t row);
+    void toOnlineMousePosSlot(qreal x, qreal y);
 
 private slots:
     void incomingConnection(qintptr descriptor) override;
@@ -34,6 +36,7 @@ private slots:
         std::int32_t row);
     void receivedRightClickSlot(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
+    void receivedMousePosSlot(std::int8_t playerNum, qreal x, qreal y);
     void receivedRestartGameSlot(std::int8_t playerNum);
     void receivedWaitFieldSlot(std::int8_t playerNum);
 

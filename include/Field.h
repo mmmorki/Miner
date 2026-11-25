@@ -10,6 +10,7 @@
 
 class BasicCell;
 class MinedCell;
+class OnlineCursor;
 
 class Field final : public QGraphicsScene
 {
@@ -21,12 +22,14 @@ public: signals:
 
     void toOnlineLeftClickSignal(std::int32_t col, std::int32_t row);
     void toOnlineRightClickSignal(std::int32_t col, std::int32_t row);
+    void toOnlineMousePosSignal(qreal x, qreal y);
 
 public slots:
     void fromOnlineLeftClickSlot(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
     void fromOnlineRightClickSlot(std::int8_t playerNum, std::int32_t col,
         std::int32_t row);
+    void fromOnlineMousePosSlot(std::int8_t playerNum, qreal x, qreal y);
 
 private slots:
     void leftClickedCellSlot();
@@ -62,6 +65,7 @@ protected:
     [[nodiscard]] bool allMinesMarked() const;
 
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
 
     [[nodiscard]] std::int32_t toMapNum(std::int32_t col, std::int32_t row) const;
@@ -81,6 +85,7 @@ private:
     std::vector<std::int32_t> m_markedMap{};
     std::queue<BasicCell*> m_cellsToOpen{};
     bool m_openingCells{ false };
+    OnlineCursor* m_onlineCursor{ nullptr };
 };
 
 #endif //FIELD_H

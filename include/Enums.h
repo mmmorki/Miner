@@ -43,6 +43,7 @@ namespace NetworkEnums
         ShareTimer,
         WaitField,
         RestartGame,
+        MousePos,
     };
 }
 

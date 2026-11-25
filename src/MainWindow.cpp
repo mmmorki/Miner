@@ -108,7 +108,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_connectionLayout{ new QGridLayout{ m_connectionPage } }
     , m_connectionIpLabel{ new QLabel{ "IP-адрес хоста:", m_connectionPage } }
     , m_connectionIpLineEdit{ new QLineEdit{ m_connectionPage } }
-    , m_connectionAcceptBtn{ new QPushButton{ "Подключиться", m_connectionPage } }
+    , m_connectionAcceptBtn{
+        new QPushButton{ "Подключиться", m_connectionPage } }
     , m_connectionBackBtn{ new QPushButton{ "Назад", m_connectionPage } }
 
     , m_waitConnectionPage{ new QWidget{ m_centralStack } }
@@ -128,15 +129,18 @@ MainWindow::MainWindow(QWidget* parent)
 
     , m_infoBarVictoryPage{ new QWidget{ m_infoBar } }
     , m_infoBarVictoryLayout{ new QVBoxLayout{ m_infoBarVictoryPage } }
-    , m_infoBarVictoryToMenuBtn{ new QPushButton{ "Меню", m_infoBarVictoryPage } }
-    , m_infoBarVictoryRestartBtn{ new QPushButton{ "Играть снова", m_infoBarVictoryPage } }
+    , m_infoBarVictoryToMenuBtn{
+        new QPushButton{ "Меню", m_infoBarVictoryPage } }
+    , m_infoBarVictoryRestartBtn{
+        new QPushButton{ "Играть снова", m_infoBarVictoryPage } }
     , m_resultTimerLabel{ new QLabel{ m_infoBarVictoryPage } }
     , m_infoBarVictoryDifficultLabel{ new QLabel{ m_infoBarVictoryPage } }
 
     , m_infoBarDefeatPage{ new QWidget{ m_infoBar } }
     , m_infoBarDefeatLayout{ new QVBoxLayout{ m_infoBarDefeatPage } }
     , m_infoBarDefeatToMenuBtn{ new QPushButton{ "Меню", m_infoBarDefeatPage } }
-    , m_infoBarDefeatRestartBtn{ new QPushButton{ "Играть снова", m_infoBarDefeatPage } }
+    , m_infoBarDefeatRestartBtn{
+        new QPushButton{ "Играть снова", m_infoBarDefeatPage } }
 {
     setupCentral();
     setupMainPage();
@@ -174,7 +178,7 @@ void MainWindow::startGame()
         m_timer->start();
         startClient();
         m_client->connectToHost(QHostAddress{ m_connectionIpLineEdit->text() },
-            Constants::NETWORK_PORT);
+                                Constants::NETWORK_PORT);
     }
 }
 
@@ -185,7 +189,7 @@ void MainWindow::endGame()
     case MainWindowEnums::Single:
     {
         m_fieldWidthSettingLineEdit->setText(
-                Constants::DEFAULT_FIELD_WIDTH_CELLS_STR);
+            Constants::DEFAULT_FIELD_WIDTH_CELLS_STR);
         m_fieldHeightSettingLineEdit->setText(
             Constants::DEFAULT_FIELD_HEIGHT_CELLS_STR);
         m_minesCountSettingLineEdit->setText(
@@ -200,7 +204,7 @@ void MainWindow::endGame()
         stopHost();
 
         m_fieldWidthSettingLineEdit->setText(
-                Constants::DEFAULT_FIELD_WIDTH_CELLS_STR);
+            Constants::DEFAULT_FIELD_WIDTH_CELLS_STR);
         m_fieldHeightSettingLineEdit->setText(
             Constants::DEFAULT_FIELD_HEIGHT_CELLS_STR);
         m_minesCountSettingLineEdit->setText(
@@ -277,7 +281,7 @@ void MainWindow::setupMainPage()
         }
     };
     connect(m_multiplayerHostBtn, &QPushButton::clicked,
-        multiplayerHostBtnLambda);
+            multiplayerHostBtnLambda);
 
     m_mainLayout->addWidget(m_multiplayerClientBtn, Qt::AlignCenter);
     auto multiplayerClientBtnLambda{
@@ -287,7 +291,7 @@ void MainWindow::setupMainPage()
         }
     };
     connect(m_multiplayerClientBtn, &QPushButton::clicked,
-        multiplayerClientBtnLambda);
+            multiplayerClientBtnLambda);
 }
 
 void MainWindow::setupSettingsPage()
@@ -346,7 +350,7 @@ void MainWindow::setupConnectionPage()
 void MainWindow::setupWaitConnectionPage()
 {
     m_centralStack->insertWidget(MainWindowEnums::WaitConnection,
-        m_waitConnectionPage);
+                                 m_waitConnectionPage);
 
     m_waitConnectionLayout->addWidget(m_waitConnectionLabel);
 }
@@ -360,6 +364,7 @@ void MainWindow::setupGamePage()
 
     m_gameView->setMinimumSize(800, 600);
     m_gameView->setScene(m_gameField);
+    m_gameView->setMouseTracking(true);
 }
 
 void MainWindow::setupInfoBar()
@@ -375,8 +380,8 @@ void MainWindow::setupInfoBarStatisticsPage()
 {
     m_infoBar->insertWidget(MainWindowEnums::Statistics, m_infoBarStatisticsPage);
 
-    m_infoBarStatisticsLayout->addWidget(m_infoBarStatisticsDifficultLabel,
-        0, Qt::AlignCenter);
+    m_infoBarStatisticsLayout->addWidget(m_infoBarStatisticsDifficultLabel, 0,
+                                         Qt::AlignCenter);
     m_infoBarStatisticsLayout->addWidget(m_timer, 0, Qt::AlignCenter);
     m_infoBarStatisticsLayout->addStretch(1);
 }
@@ -385,10 +390,14 @@ void MainWindow::setupInfoBarVictoryPage()
 {
     m_infoBar->insertWidget(MainWindowEnums::Victory, m_infoBarVictoryPage);
 
-    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryDifficultLabel, 0, Qt::AlignCenter);
-    m_infoBarVictoryLayout->addWidget(m_resultTimerLabel, 0, Qt::AlignCenter);
-    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0, Qt::AlignCenter);
-    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 0, Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryDifficultLabel, 0,
+                                      Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_resultTimerLabel, 0,
+                                      Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryToMenuBtn, 0,
+                                      Qt::AlignCenter);
+    m_infoBarVictoryLayout->addWidget(m_infoBarVictoryRestartBtn, 0,
+                                      Qt::AlignCenter);
     m_infoBarVictoryLayout->addStretch(1);
 
     connect(m_infoBarVictoryToMenuBtn, &QPushButton::clicked,
@@ -427,11 +436,15 @@ void MainWindow::connectClientToField()
             m_client, &Client::toOnlineLeftClickSlot);
     connect(m_gameField, &Field::toOnlineRightClickSignal,
             m_client, &Client::toOnlineRightClickSlot);
+    connect(m_gameField, &Field::toOnlineMousePosSignal,
+            m_client, &Client::toOnlineMousePosSlot);
 
     connect(m_client, &Client::fromOnlineLeftClickSignal,
             m_gameField, &Field::fromOnlineLeftClickSlot);
     connect(m_client, &Client::fromOnlineRightClickSignal,
             m_gameField, &Field::fromOnlineRightClickSlot);
+    connect(m_client, &Client::fromOnlineMousePosSignal,
+            m_gameField, &Field::fromOnlineMousePosSlot);
 }
 
 void MainWindow::startHost()
@@ -448,11 +461,15 @@ void MainWindow::connectHostToField()
             m_host, &Host::toOnlineLeftClickSlot);
     connect(m_gameField, &Field::toOnlineRightClickSignal,
             m_host, &Host::toOnlineRightClickSlot);
+    connect(m_gameField, &Field::toOnlineMousePosSignal,
+            m_host, &Host::toOnlineMousePosSlot);
 
     connect(m_host, &Host::fromOnlineLeftClickSignal,
             m_gameField, &Field::fromOnlineLeftClickSlot);
     connect(m_host, &Host::fromOnlineRightClickSignal,
             m_gameField, &Field::fromOnlineRightClickSlot);
+    connect(m_host, &Host::fromOnlineMousePosSignal,
+            m_gameField, &Field::fromOnlineMousePosSlot);
 }
 
 void MainWindow::stopClient()
@@ -471,11 +488,15 @@ void MainWindow::disconnectClientFromField()
             m_client, &Client::toOnlineLeftClickSlot);
     disconnect(m_gameField, &Field::toOnlineRightClickSignal,
             m_client, &Client::toOnlineRightClickSlot);
+    disconnect(m_gameField, &Field::toOnlineMousePosSignal,
+            m_client, &Client::toOnlineMousePosSlot);
 
     disconnect(m_client, &Client::fromOnlineLeftClickSignal,
             m_gameField, &Field::fromOnlineLeftClickSlot);
     disconnect(m_client, &Client::fromOnlineRightClickSignal,
             m_gameField, &Field::fromOnlineRightClickSlot);
+    disconnect(m_client, &Client::fromOnlineMousePosSignal,
+            m_gameField, &Field::fromOnlineMousePosSlot);
 }
 
 void MainWindow::stopHost()
@@ -492,11 +513,15 @@ void MainWindow::disconnectHostFromField()
             m_host, &Host::toOnlineLeftClickSlot);
     disconnect(m_gameField, &Field::toOnlineRightClickSignal,
             m_host, &Host::toOnlineRightClickSlot);
+    disconnect(m_gameField, &Field::toOnlineMousePosSignal,
+            m_host, &Host::toOnlineMousePosSlot);
 
     disconnect(m_host, &Host::fromOnlineLeftClickSignal,
             m_gameField, &Field::fromOnlineLeftClickSlot);
     disconnect(m_host, &Host::fromOnlineRightClickSignal,
             m_gameField, &Field::fromOnlineRightClickSlot);
+    disconnect(m_host, &Host::fromOnlineMousePosSignal,
+            m_gameField, &Field::fromOnlineMousePosSlot);
 }
 
 void MainWindow::createField(Field* field)
@@ -523,12 +548,12 @@ void MainWindow::createField(Field* field)
     }
 
     connect(m_gameField, &Field::gameOverVictorySignal,
-        this, &MainWindow::gameOverVictorySlot);
+            this, &MainWindow::gameOverVictorySlot);
     connect(m_gameField, &Field::gameOverDefeatSignal,
             this, &MainWindow::gameOverDefeatSlot);
 
     m_infoBarStatisticsDifficultLabel->setText("Сложность: " +
-            QString::number(m_gameField->getDifficult(), 'f', 3));
+        QString::number(m_gameField->getDifficult(), 'f', 3));
     m_infoBarVictoryDifficultLabel->setText("Сложность: " +
-            QString::number(m_gameField->getDifficult(), 'f', 3));
+        QString::number(m_gameField->getDifficult(), 'f', 3));
 }
