@@ -83,6 +83,21 @@ void ConnectionWorker::sendTimer(const std::int64_t accumulatedTime)
     write(message);
 }
 
+void ConnectionWorker::sendAssignPlayerNum(const std::int8_t assignablePlayerNum)
+{
+    QByteArray message{};
+
+    QDataStream dataStream{ &message, QIODevice::WriteOnly };
+    dataStream.setByteOrder(QDataStream::BigEndian);
+    dataStream.setVersion(QDataStream::Qt_6_10);
+
+    dataStream << Constants::ASSIGN_PLAYER_NUM_MESSAGE_LENGTH;
+    dataStream << NetworkEnums::AssignPlayerNum;
+    dataStream << assignablePlayerNum;
+
+    write(message);
+}
+
 void ConnectionWorker::sendWaitField(const std::int8_t playerNum)
 {
     QByteArray message{};
@@ -246,6 +261,15 @@ void ConnectionWorker::processMessage(QByteArray& message)
             dataStream >> x >> y;
 
             emit receivedMousePosSignal(playerNum, x, y);
+        }
+
+        case NetworkEnums::AssignPlayerNum:
+        {
+            std::int8_t assignablePlayerNum{};
+
+            dataStream >> assignablePlayerNum;
+
+            emit receivedAssignPlayerNumSignal(assignablePlayerNum);
         }
 
         default:;

@@ -45,7 +45,7 @@ void Client::receivedLeftClickSlot(const std::int8_t playerNum,
         + std::to_string(col) + ", " + std::to_string(row) + ')');
 
     emit fromOnlineLeftClickSignal(playerNum, col, row);
-}ж
+}
 
 void Client::receivedRightClickSlot(const std::int8_t playerNum,
     const std::int32_t col, const std::int32_t row)
@@ -79,6 +79,14 @@ void Client::receivedTimerSlot(const std::int64_t accumulatedTime)
     emit fromOnlineTimerSignal(accumulatedTime);
 }
 
+void Client::receivedAssignPlayerNumSlot(const std::int8_t assignablePlayerNum)
+{
+    DEBUG_LOG("Client: assigned player num "
+        + std::to_string(assignablePlayerNum));
+
+    setPlayerNum(assignablePlayerNum);
+}
+
 void Client::receivedRestartGameSlot(const std::int8_t playerNum)
 {
     DEBUG_LOG("Client: Player " + std::to_string(playerNum) + " restart the game");
@@ -107,6 +115,8 @@ Client::Client(QObject* parent)
             this, &Client::receivedTimerSlot);
     connect(m_connection, &ConnectionWorker::receivedRestartGameSignal,
             this, &Client::receivedRestartGameSlot);
+    connect(m_connection, &ConnectionWorker::receivedAssignPlayerNumSignal,
+            this, &Client::receivedAssignPlayerNumSlot);
 }
 
 void Client::setPlayerNum(const std::int8_t playerNum)

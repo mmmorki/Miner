@@ -36,6 +36,7 @@ namespace Constants
     static std::int32_t RESTART_GAME_MESSAGE_LENGTH{ 6 };
     static std::int32_t SHARE_TIMER_MESSAGE_LENGTH{ 13 };
     static std::int32_t MOUSE_POS_MESSAGE_LENGTH{ 22 };
+    static std::int32_t ASSIGN_PLAYER_NUM_MESSAGE_LENGTH{ 6 };
 
     static char OBJECT_IN_DEV_STRING[] { "Объект в разработке" };
 }

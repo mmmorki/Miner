@@ -44,6 +44,7 @@ namespace NetworkEnums
         WaitField,
         RestartGame,
         MousePos,
+        AssignPlayerNum,
     };
 }
 

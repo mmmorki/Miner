@@ -41,6 +41,7 @@ private slots:
     void receivedMousePosSlot(std::int8_t playerNum, qreal x, qreal y);
     void receivedFieldSlot(const QByteArray& fieldData);
     void receivedTimerSlot(std::int64_t accumulatedTime);
+    void receivedAssignPlayerNumSlot(std::int8_t assignablePlayerNum);
     void receivedRestartGameSlot(std::int8_t playerNum);
 
 public:

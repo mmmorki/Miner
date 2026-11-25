@@ -47,6 +47,8 @@ void Host::incomingConnection(const qintptr descriptor)
             this, &Host::receivedWaitFieldSlot);
 
     m_connections.push_back(connection);
+
+    connection->sendAssignPlayerNum(m_nextPlayerAssignableNum++);
 }
 
 void Host::onDisconnected()

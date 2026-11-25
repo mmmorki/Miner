@@ -51,6 +51,7 @@ public:
 private:
     std::vector<ConnectionWorker*> m_connections{};
     std::int8_t m_playerNum{ 0 };
+    std::int8_t m_nextPlayerAssignableNum{ 1 };
 };
 
 #endif //HOST_H
