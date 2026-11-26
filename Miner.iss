@@ -1,7 +1,7 @@
 [Setup]
 AppName=Miner
-AppVersion=0.3
-OutputBaseFilename=MinerSetup_0_3
+AppVersion=0.3.1
+OutputBaseFilename=MinerSetup_0_3_1
 DefaultDirName={autopf}\Miner
 DefaultGroupName=Miner
 

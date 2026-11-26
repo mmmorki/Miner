@@ -4,8 +4,6 @@
 
 #include "ConnectionWorker.h"
 
-#include <iostream>
-
 void Host::toOnlineLeftClickSlot(const std::int32_t col, const std::int32_t row)
 {
     for (ConnectionWorker* connection : m_connections)
@@ -48,7 +46,8 @@ void Host::incomingConnection(const qintptr descriptor)
 
     m_connections.push_back(connection);
 
-    connection->sendAssignPlayerNum(m_nextPlayerAssignableNum++);
+    if (connection->state() == QAbstractSocket::ConnectedState)
+        connection->sendAssignPlayerNum(m_nextPlayerAssignableNum++);
 }
 
 void Host::onDisconnected()

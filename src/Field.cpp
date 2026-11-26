@@ -242,6 +242,7 @@ void Field::unblock() { m_blocked = false; }
 void Field::generate()
 {
     int32_t timer{ 0 };
+    int32_t debugTimer{ 0 };
 
     for (int32_t col{ 0 }; col < m_fieldWidthCells; ++col)
     {
@@ -273,7 +274,9 @@ void Field::generate()
             connect(cell, &BasicCell::cellUnmarkedSignal,
                     this, &Field::cellUnmarkedSlot);
 
-            DEBUG_LOG("Field: " + std::to_string(++timer) + " cells generated");
+            ++timer;
+
+            DEBUG_LOG("Field: " + std::to_string(++debugTimer) + " cells generated");
         }
 
         m_cellsData.push_back(currentCol);

@@ -217,6 +217,8 @@ void MainWindow::endGame()
     {
         disconnectClientFromField();
         stopClient();
+
+        break;
     }
 
     default:;
